@@ -1,6 +1,6 @@
 // G-Line: guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número abaixo (ex.: g-line-v33).
-const CACHE = 'g-line-v32';
+const CACHE = 'g-line-v32-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
@@ -17,11 +17,13 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  // A página: tenta a internet primeiro (para pegar versões novas); sem internet, usa a cópia guardada.
+  // A página: sempre pergunta ao servidor se há versão nova (sem usar o cache do navegador); sem internet, usa a cópia guardada.
   if (r.mode === 'navigate' || u.pathname.endsWith('index.html')) {
-    e.respondWith(fetch(r).then(res => {
-      const cp = res.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); return res;
-    }).catch(() => caches.match('./index.html')));
+    const app = u.origin === location.origin && (u.pathname.endsWith('/') || u.pathname.endsWith('index.html'));
+    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(app ? './index.html' : r, cp)); }
+      return res;
+    }).catch(() => caches.match(app ? './index.html' : r).then(m => m || caches.match('./index.html'))));
     return;
   }
   // Ícones, manifesto e fontes: usa a cópia guardada; se não tiver, baixa e guarda.
