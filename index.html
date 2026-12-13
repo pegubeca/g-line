@@ -298,6 +298,25 @@ body.navt{grid-template-rows:auto 1fr auto}body.navt aside{display:flex;overflow
 body.navt aside button{flex:1 1 0;min-height:56px;font-size:13px;position:relative}body.navt aside button i svg{width:24px;height:24px}
 body.navt aside .hdot{position:absolute;top:8px;right:calc(50% - 18px)}
 body.navt #jvb,body.navt #jvb.jr{bottom:calc(env(safe-area-inset-bottom,0px) + 88px)}
+/* v36: barra que some ao rolar, ícone que anima, atalhos ao segurar */
+.navt aside{max-height:120px;transition:max-height .22s ease,padding .22s ease,border-width .22s ease}
+.navt aside button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+body.navt.navh aside{max-height:0;padding-top:0;padding-bottom:0;border-top-width:0;overflow:hidden}
+body.navt.navh #jvb,body.navt.navh #jvb.jr{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}
+#jvb{transition:bottom .22s ease}
+aside button.pop i{animation:navpop .42s cubic-bezier(.3,1.6,.5,1)}
+aside button.pop i svg{animation:navglow .6s ease}
+@keyframes navpop{0%{transform:scale(.8) translateY(2px)}55%{transform:scale(1.22) translateY(-3px)}100%{transform:none}}
+@keyframes navglow{0%{filter:drop-shadow(0 0 0 var(--acc))}40%{filter:drop-shadow(0 0 7px var(--acc))}100%{filter:none}}
+:root.mini aside button.pop i svg{animation:none}
+@media (prefers-reduced-motion:reduce){aside button.pop i,aside button.pop i svg{animation:none}.navt aside,#jvb{transition:none}}
+.atx{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.35)}
+.atm{position:fixed;z-index:61;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);min-width:210px;max-width:calc(100vw - 24px);background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.45);animation:atin .16s ease}
+.atm b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);padding:6px 10px 4px}
+.atm button{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:var(--ink);font:inherit;font-size:16px;text-align:left;padding:11px 10px;border-radius:10px;cursor:pointer}
+.atm button:active,.atm button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.atm svg{width:20px;height:20px;flex:none}
+@keyframes atin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .plk{display:flex;flex-direction:column;padding:6px}.plk button{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 12px;border:0;border-radius:12px;background:none;color:var(--ink);font:inherit;font-size:17px;text-align:left;cursor:pointer}
 .plk button span:first-of-type{flex:1}.plk button+button{border-top:1px solid color-mix(in srgb,var(--line) 60%,transparent);border-radius:0}
 
@@ -936,7 +955,7 @@ const navMode=()=>'abas';/* v33: barra com 4 abas (Hoje, Treino, Loja, Perfil) *
 const gameOn=()=>!!(S.cfg&&S.cfg.game),goalsOn=()=>(S.goals||[]).some(g=>!g.cl);
 const ACH_OFF=['g1','p1'],achOff=k=>ACH_OFF.includes(k)||(/^[km]\d$/.test(k)&&!S.ach[k])||((k=='m1'||k=='m2')&&!goalsOn()&&!(S.goals||[]).length);
 const avH=()=>S.photo?`<img src="${S.photo}" alt="">`:esc((S.name||'?')[0]);
-function navGo(k){DRW=false;QL=null;QF=false;JV.open=false;if(k=='camp'){MT='c';CMD=null;S.tab='m'}else if(k=='m'){MT='m';S.tab='m'}else if(k=='ach'){S.tab='u';S.sub='a'}else if(k=='cfg'){S.tab='u';S.sub='c'}else if(k=='u'){S.tab='u';if(S.sub=='c')S.sub='s'}else if(k=='res'){POP=true}else S.tab=k;save(true);render();const a=document.getElementById('app');if(a&&k!='res')a.scrollTop=0}
+function navGo(k){document.body.classList.remove('navh');DRW=false;QL=null;QF=false;JV.open=false;if(k=='camp'){MT='c';CMD=null;S.tab='m'}else if(k=='m'){MT='m';S.tab='m'}else if(k=='ach'){S.tab='u';S.sub='a'}else if(k=='cfg'){S.tab='u';S.sub='c'}else if(k=='u'){S.tab='u';if(S.sub=='c')S.sub='s'}else if(k=='res'){POP=true}else S.tab=k;save(true);render();const a=document.getElementById('app');if(a&&k!='res')a.scrollTop=0;bkMarca()}
 const abaOn=k=>k=='p'?S.tab=='p':k=='t'?(S.tab=='t'||S.tab=='g'):k=='s'?S.tab=='s':!['p','t','g','s'].includes(S.tab);
 const navOn=k=>k==S.tab&&!(k=='u'&&(S.sub=='a'||S.sub=='c'))||(k=='ach'&&S.tab=='u'&&S.sub=='a')||(k=='cfg'&&S.tab=='u'&&S.sub=='c');
 function navSync(){return `<div class="dft"><span style="color:${SY.u?'var(--ok)':'var(--mute)'}">${NI.cloud}</span>${SY.u?esc(SY.st||'Sincronizado'):'Sem conta conectada'}</div>`}
@@ -953,7 +972,7 @@ function perfil(){const subs=[['s','Status'],['a','Conquistas'],['q','Jornada']]
  if(S.sub=='a')c=achView()+'<h2 style="margin-top:22px">🎖 Títulos</h2>'+ttl;
  
  let tema='';if(S.sub=='c')tema=`<b>Temas prontos</b><div class="tabs" style="flex-wrap:wrap;margin:6px 0 12px">${Object.keys(PRE).map(k=>`<button class="${S.theme&&TK.every(c=>S.theme[c]==PRE[k][c])?'on':''}" onclick="preset('${k}')">${PRE[k].n}</button>`).join('')}</div><b>Cores personalizadas</b><div class="f2" style="margin:6px 0 12px">${[['bg','Fundo'],['panel','Painéis'],['line','Bordas'],['ink','Texto'],['acc','Destaque'],['gold','Ouro']].map(c=>F(c[1],`<input type="color" value="${tcol(c[0])}" onchange="setCor('${c[0]}',this.value)" style="height:46px;padding:2px">`)).join('')}</div><button class="ghost" onclick="resetTema()">Restaurar padrão</button>`;
- if(S.sub=='c')bk=`<p class="mute">Guarde uma cópia dos seus dados num arquivo no aparelho e restaure quando precisar.</p><p>Última alteração neste aparelho: <b>${S.ts?dt(S.ts):'—'}</b><br>Último backup exportado: <b>${S.lastExp?dt(S.lastExp):'nunca'}</b><br>Versão do app: <b>35</b>${window.matchMedia&&matchMedia('(display-mode: standalone)').matches?' · instalado':''}<br>Versão dos dados: <b>${VER}</b></p><div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportar()">⬇ Exportar backup</button><button class="ghost" onclick="document.getElementById('fk').click()">⬆ Importar backup</button><input id="fk" class="vh" type="file" accept=".json,application/json" onchange="impLer(this)" tabindex="-1"></div>${sySec()}${S.quests.some(q=>q.arch)?'<p style="margin-top:20px"><b>Quests arquivadas</b></p>'+S.quests.filter(q=>q.arch).map(q=>`<div class="item"><div class="t"><b>${esc(q.t)}</b><small>${q.log.length} conclusões guardadas</small></div><button class="ghost" onclick="qRest('${q.id}')">Restaurar</button><button class="ghost" style="color:var(--bad)" onclick="qApaga('${q.id}')">Apagar</button></div>`).join(''):''}<p style="margin-top:24px;color:var(--bad)"><b>Zona de perigo</b></p><button class="ghost" style="color:var(--bad);border-color:var(--bad)" onclick="zeraQ()">Apagar todas as quests</button> <button class="ghost" style="color:var(--bad);border-color:var(--bad);margin-top:8px" onclick="resetPede()">Recomeçar do zero</button><br><button class="ghost" style="color:var(--bad);border-color:var(--bad);margin-top:8px" onclick="delContaPede()">🗑 Excluir minha conta</button><p class="mute" style="margin-top:16px;font-size:14px">📄 <a href="termos.html" target="_blank" rel="noopener" style="color:var(--acc)">Termos de Uso</a> · <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--acc)">Política de Privacidade</a>${S.ac&&S.ac.at?' · aceitos em '+dt(S.ac.at):''}</p>`;
+ if(S.sub=='c')bk=`<p class="mute">Guarde uma cópia dos seus dados num arquivo no aparelho e restaure quando precisar.</p><p>Última alteração neste aparelho: <b>${S.ts?dt(S.ts):'—'}</b><br>Último backup exportado: <b>${S.lastExp?dt(S.lastExp):'nunca'}</b><br>Versão do app: <b>36</b>${window.matchMedia&&matchMedia('(display-mode: standalone)').matches?' · instalado':''}<br>Versão dos dados: <b>${VER}</b></p><div class="row" style="justify-content:flex-start;gap:10px;flex-wrap:wrap"><button class="btn" onclick="exportar()">⬇ Exportar backup</button><button class="ghost" onclick="document.getElementById('fk').click()">⬆ Importar backup</button><input id="fk" class="vh" type="file" accept=".json,application/json" onchange="impLer(this)" tabindex="-1"></div>${sySec()}${S.quests.some(q=>q.arch)?'<p style="margin-top:20px"><b>Quests arquivadas</b></p>'+S.quests.filter(q=>q.arch).map(q=>`<div class="item"><div class="t"><b>${esc(q.t)}</b><small>${q.log.length} conclusões guardadas</small></div><button class="ghost" onclick="qRest('${q.id}')">Restaurar</button><button class="ghost" style="color:var(--bad)" onclick="qApaga('${q.id}')">Apagar</button></div>`).join(''):''}<p style="margin-top:24px;color:var(--bad)"><b>Zona de perigo</b></p><button class="ghost" style="color:var(--bad);border-color:var(--bad)" onclick="zeraQ()">Apagar todas as quests</button> <button class="ghost" style="color:var(--bad);border-color:var(--bad);margin-top:8px" onclick="resetPede()">Recomeçar do zero</button><br><button class="ghost" style="color:var(--bad);border-color:var(--bad);margin-top:8px" onclick="delContaPede()">🗑 Excluir minha conta</button><p class="mute" style="margin-top:16px;font-size:14px">📄 <a href="termos.html" target="_blank" rel="noopener" style="color:var(--acc)">Termos de Uso</a> · <a href="privacidade.html" target="_blank" rel="noopener" style="color:var(--acc)">Política de Privacidade</a>${S.ac&&S.ac.at?' · aceitos em '+dt(S.ac.at):''}</p>`;
  if(S.sub=='c')c=F('Nome',`<input value="${esc(S.name)}" maxlength="24" onchange="S.name=this.value.trim()||'Caçador';save();render()">`)+F('Sobre mim',`<textarea rows="3" maxlength="140" onchange="S.bio=this.value;save();render()">${esc(S.bio)}</textarea>`)+`<div class="f"><span>Foto de perfil</span><div class="row" style="justify-content:flex-start;gap:12px">${av(64)}<button class="btn" onclick="document.getElementById('fp').click()">📷 Escolher foto</button><input id="fp" class="vh" type="file" accept="image/*" onchange="foto(this)" tabindex="-1">${S.photo?`<button class="ghost" onclick="S.photo='';save();render()">Remover</button>`:''}</div></div>`+`<div class="f"><span>Banner (ideal: 1500 × 500 px, proporção 3:1)</span><div class="row" style="justify-content:flex-start;gap:12px"><button class="btn" onclick="document.getElementById('fb').click()">🖼 Enviar banner</button><input id="fb" class="vh" type="file" accept="image/*" onchange="bn(this)" tabindex="-1">${S.bannerImg?`<button class="ghost" onclick="S.bannerImg='';save();render()">Remover</button>`:''}</div></div>`+F('Cor do banner',`<div class="row" style="justify-content:flex-start">${BAN.map(b=>`<button class="chk" aria-label="Cor" style="background:${b};border-color:${S.banner==b?'var(--gold)':'transparent'}" onclick="S.bannerImg='';go('banner','${b}')"></button>`).join('')}</div>`);
  if(S.sub=='c')return `<section class="win"><h2>👤 Perfil</h2>${c}<div class="f"><span>Avaliação inicial</span><button class="ghost" onclick="avAbre()">🧭 Refazer avaliação</button><small style="display:block;margin-top:4px">Responde de novo e adiciona quests sugeridas. As atuais continuam.</small></div></section><section class="win"><h2>🎨 Aparência</h2>${tema}</section><section class="win"><h2>🗓 Rotina e descanso</h2>${rotView()}</section><section class="win"><h2>🤖 Engineer</h2>${jvSet()}</section><section class="win"><h2>🧩 Módulos</h2>${modSet()}</section><section class="win"><h2>💾 Dados e sincronização</h2>${bk}</section>`;
  return `<section class="win"><div class="ban" style="background:${S.bannerImg?`center/cover url(${S.bannerImg})`:S.banner}"></div><div style="display:flex;gap:14px;align-items:flex-start;margin-top:-48px;position:relative">${av(96)}<div style="padding-top:56px"><b style="font-size:26px">${emb()}${esc(S.name)}</b> <span class="chip gd" style="vertical-align:middle">${title()}</span><br><span class="chip">Rank ${RK[ri(S.lvl)]} · Nível ${S.lvl}</span></div></div><p class="mute">${esc(S.bio)}</p></section>
@@ -976,7 +995,8 @@ function setCor(k,v){const t={};TK.forEach(c=>t[c]=(S.theme&&S.theme[c])||tcol(c
 function resetTema(){S.theme=null;save();applyTheme();render();toast('Tema restaurado')}
 function render(){const af=document.activeElement&&document.activeElement.id;try{_render();jvRender(af);if(S.tab=='g'&&!AVO)setTimeout(gMaps,0)}catch(e){showErr(e)}}
 function _render(){NEGC={};if(SAFE)return recScreen();if(S.tab=='l')S.tab='p';if(S.tab=='m'&&MT=='m'&&!goalsOn())MT='c';if(S.sub=='b')S.sub='c';if(acFalta())return acRender();if(S.av===null&&!AVO){AVO=true;AV={s:-1,a:{areas:[],hab:[],rec:[]},add:false}}if(AVO)return avRender();{DRW=false;document.body.classList.remove('navd','navc');document.body.classList.add('navt');const h=document.getElementById('hdr');if(h)h.innerHTML=hdrHtml();const dw=document.getElementById('drw');if(dw)dw.innerHTML='';const fb=document.getElementById('fab');if(fb)fb.hidden=true}applyTheme();runFails();cmpUpd();achCheck();const T=[['p','Hoje'],['t','Treino'],['s','Loja'],['u','Perfil']];
- document.getElementById('nav').innerHTML=T.map(t=>`<button class="${abaOn(t[0])?'on':''}" ${abaOn(t[0])?'aria-current="page"':''} onclick="navGo('${t[0]}')"><i>${NI[t[0]]}</i>${t[1]}${t[0]=='u'&&spFree()>0?'<span class="hdot"></span>':''}</button>`).join('');
+ const atv=T.map(t=>t[0]).find(abaOn),pop=NAVL!==null&&atv!==NAVL;NAVL=atv;
+ document.getElementById('nav').innerHTML=T.map(t=>`<button class="${abaOn(t[0])?'on':''}${pop&&t[0]==atv?' pop':''}" ${abaOn(t[0])?'aria-current="page"':''} data-k="${t[0]}" onclick="navClick('${t[0]}')"><i>${NI[t[0]]}</i>${t[1]}${t[0]=='u'&&spFree()>0?'<span class="hdot"></span>':''}</button>`).join('');
  const y=document.getElementById('app'),sc=y.scrollTop;y.innerHTML=({p:panel,l:plano,c:criar,m:metasTab,s:loja,a:analise,d:diario,g:corrida,t:treinoTab,j:jvTab,u:perfil})[S.tab]()+(S.tab=='u'&&S.sub!='c'?perfLinks():'');y.scrollTop=sc;const on=document.querySelector&&document.querySelector('#nav .on');if(on&&on.scrollIntoView)on.scrollIntoView({inline:'center',block:'nearest'});
  document.getElementById('pop').innerHTML=(POP?popup():'')+MOD;const gt=document.getElementById('gt');if(gt)gt.innerHTML=gameOn()&&S.ses&&S.ses.run&&S.tab!='s'?`<button class="gpill" onclick="go('tab','s')" aria-label="Ver gameplay">🎮 <span class="gtm">${fmtT(Math.min(gLeft().saldo,gLeft().hoje))}</span></button>`:''}
 /* ===== v25: Modelos prontos de quests + Avaliação inicial ===== */
@@ -1118,7 +1138,7 @@ function resetOk(){exportar();const th=S.theme,le=S.lastExp;setTimeout(()=>{S=de
 /* ---- Backup local ---- */
 let MOD='',PEND=null,INFO='';
 const dt=x=>{const d=new Date(x);return isNaN(d)?'—':d.toLocaleString('pt-BR')};
-const modal=(t,b,btns)=>{MOD=`<div class="ov"><section class="win pu" style="width:min(520px,100%)"><h2>${t}</h2>${b}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">${btns}</div></section></div>`;render()};
+const modal=(t,b,btns)=>{MOD=`<div class="ov"><section class="win pu" style="width:min(520px,100%)"><h2>${t}</h2>${b}<div class="row" style="justify-content:flex-end;gap:8px;margin-top:12px;flex-wrap:wrap">${btns}</div></section></div>`;render();if(typeof bkMarca=='function')bkMarca()};
 const fechaMod=()=>{MOD='';render()};
 function copiar(){try{navigator.clipboard.writeText(INFO).then(()=>toast('Copiado'),()=>toast('Não consegui copiar'))}catch(e){toast('Não consegui copiar')}}
 function exportar(){const at=new Date().toISOString(),o={app:'sistema-cacador',versaoArquivo:1,versaoDados:VER,exportadoEm:at,dados:S};
@@ -1308,7 +1328,7 @@ function jvT(id){const g=JG.find(x=>x[0]==id);if(!g)return;jvPush({u:1,t:esc(g[1
 function jvTopics(){jvPush({t:jP(['Toque no assunto que quer entender:']),a:JG.filter(g=>g[0]!='ouro'&&g[0]!='res').map(g=>[g[1],"jvT('"+g[0]+"')"])});jvPaint()}
 function jvGo(k){JV.open=false;if(k=='rot'){DRW=false;S.tab='u';S.sub='r';save(true);render();return}if(k=='bk'){DRW=false;S.tab='u';S.sub='b';save(true);render();return}navGo(k)}
 function jvStart(){if(JV.msgs.length&&JV.gd==hoje())return;if(JV.msgs.length)jvPush({sep:1,t:'Hoje'});JV.gd=hoje();const d=jvDia();jvPush({t:'<p>'+jvSaud()+'</p>'+d.t,a:d.a});JV_START.forEach(f=>{try{f()}catch(e){}})}
-function jvOpen(){if(S.tab=='j')return;jvStart();JV.open=true;render();setTimeout(()=>{const l=document.getElementById('jvlog');if(l)l.scrollTop=l.scrollHeight},30)}
+function jvOpen(){if(S.tab=='j')return;jvStart();JV.open=true;render();if(typeof bkMarca=='function')bkMarca();setTimeout(()=>{const l=document.getElementById('jvlog');if(l)l.scrollTop=l.scrollHeight},30)}
 function jvClose(){JV.open=false;render()}
 const JQ=[['O que tenho hoje?','o que tenho hoje'],['Como foi minha semana?','como foi minha semana'],['Me analisa','me analisa'],['Meu ponto fraco','qual meu ponto fraco'],['O que faço agora?','o que faco agora'],['Vai chover?','vai chover'],['Me motiva','me motiva'],['Meu nível','quanto falta pro proximo nivel'],['Meu ouro','quanto ouro eu tenho'],['Como funciona a loja?','como funciona a loja'],['O que são status?','o que sao status'],['Penalty Quest','penalty quest'],['Tudo que você explica','__topics'],['O que você faz?','o que voce faz']];
 function jvQ(i){const q=JQ[i];if(!q)return;if(q[1]=='__topics')return jvTopics();jvSend(q[1])}
@@ -1654,7 +1674,7 @@ function trCam(){const s=trS(),c=s.cam;if(!c)return null;const n=s.h.filter(h=>h
 function trLock(t){if(t.id!='mon')return '';const c=trS().cam;return (c&&c.ok)||ri(S.lvl)>=2?'':'Libera ao completar o Caminho do Despertar ou ao chegar no rank C'}
 function trRec(){const s=trS(),c=trCam();if(c&&!c.ok){const L=TRCAM[c.et][1];return {t:trGet(L[c.n%L.length]),w:'Caminho do Despertar · etapa '+(c.et+1)}}
  if(!s.h.length)return {t:trGet('desp'),w:'Recomendado pelo sistema'};const t=trGet(s.h[0].k);return t&&!trLock(t)?{t,w:'Repetir o último treino'}:{t:trGet('desp'),w:'Recomendado pelo sistema'}}
-function trNav(v,x){TRV=v;if(x!==undefined)TRD=x;render();const a=document.getElementById('app');if(a)a.scrollTop=0}
+function trNav(v,x){TRV=v;if(x!==undefined)TRD=x;render();const a=document.getElementById('app');if(a)a.scrollTop=0;if(typeof bkMarca=='function')bkMarca()}
 function trAbre(id){TRB=TRV=='det'?TRB:TRV;trNav('det',id)}
 const trHd=(k,t,back,right)=>`<div class="trhd">${back?`<button class="trib" aria-label="Voltar" onclick="${back}">${TRI.back}</button>`:''}<div class="grow"><span class="trk0">${k}</span>${t?`<h1 class="trh1">${t}</h1>`:''}</div>${right||''}</div>`;
 function trItem(t){const L=trLock(t),tags=t.ph?t.ph.map(p=>p[0]):(t.ex||[]).map(e=>e[0]),inQ=trQs(t.id).length;
@@ -1869,12 +1889,55 @@ async function delContaExec(){MOD='';modal('Excluindo…','<p>Apagando seus dado
  try{Object.keys(localStorage).filter(k=>k==KEY||k.startsWith(KEY+'-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
  SY.u=null;SY.h={};SAFE={raw:'',err:'conta excluída'};MOD='';
  document.getElementById('app').innerHTML='<section class="win" style="text-align:center"><div style="font-size:48px">👋</div><h2>Conta excluída</h2><p>Todos os seus dados foram apagados.</p><button class="btn" onclick="location.reload()">Recomeçar</button></section>';document.getElementById('pop').innerHTML='';toast('Conta excluída')}
-JG.push(['abas','Como navegar',['menu','abas','navegar','onde fica','aba'],()=>jP(['O G-Line tem <b>4 abas</b> embaixo: <b>Hoje</b> (suas quests), <b>Treino</b> (treinos e corrida com GPS), <b>Loja</b> e <b>Perfil</b>.','No Perfil ficam status, conquistas, jornada e os atalhos para editar quests, Diário, Análise, Engineer e Configurações.']),[['Abrir Perfil','u']]]);
+JG.push(['abas','Como navegar',['menu','abas','navegar','onde fica','aba'],()=>jP(['O G-Line tem <b>4 abas</b> embaixo: <b>Hoje</b> (suas quests), <b>Treino</b> (treinos e corrida com GPS), <b>Loja</b> e <b>Perfil</b>.','No Perfil ficam status, conquistas, jornada e os atalhos para editar quests, Diário, Análise, Engineer e Configurações.','<b>Atalhos:</b> segure o dedo em <b>Hoje</b>, <b>Treino</b> ou <b>Perfil</b> para abrir um menu rápido (ex.: segurar Treino → Corrida com GPS).','A barra de abas se esconde quando você rola a tela para baixo e volta ao rolar para cima. O botão <b>voltar</b> do celular volta para a tela anterior do app.']),[['Abrir Perfil','u']]]);
 JG.push(['priv','Privacidade e excluir conta',['privacidade','termos','lgpd','meus dados','excluir conta','apagar conta','deletar conta','apagar meus dados'],()=>jP(['Seus dados servem só para o app funcionar para você: nada de anúncios nem venda de dados. Sem login, tudo fica só no aparelho; com login Google, uma cópia fica na nuvem e só a sua conta acessa.','Em <b>Configurações → Dados e sincronização</b> você exporta um backup completo, lê os Termos e a Política de Privacidade e pode <b>excluir sua conta</b>, apagando tudo do aparelho e da nuvem.']),[['Abrir Configurações','cfg']]]);
 
 /* ---- v33: atalhos do Perfil (versão minimalista) ---- */
 function perfLinks(){const L=[['c','Editar quests e modelos'],['d','Diário'],['a','Análise'],['j','Engineer'],['cfg','Configurações']];
  return `<section class="win plk" aria-label="Mais opções">${L.map(x=>`<button onclick="navGo('${x[0]}')">${NI[x[0]]}<span>${x[1]}</span><span class="mute" aria-hidden="true">›</span></button>`).join('')}</section>`}
+/* ===== v36: navegação mais esperta ===== */
+let NAVL=null;
+/* 1. A barra some ao rolar para baixo e volta ao rolar para cima */
+(function(){const a=document.getElementById('app');if(!a)return;let ly=0,trava=0;
+ a.addEventListener('scroll',()=>{const y=a.scrollTop,b=document.body,now=Date.now();
+  if(!b.classList.contains('navt')||now<trava){ly=y;return}
+  const fim=y+a.clientHeight>=a.scrollHeight-4,dy=y-ly;
+  if(y<40||(dy<-14&&!fim)){if(b.classList.contains('navh')){b.classList.remove('navh');trava=now+350}ly=y}
+  else if(dy>14){if(!b.classList.contains('navh')&&a.scrollHeight>a.clientHeight+160){b.classList.add('navh');trava=now+350}ly=y}},{passive:true})})();
+/* 8. Segurar uma aba abre atalhos */
+const ATL={p:[['Criar quest','c',()=>{QF=true;navGo('c')}],['Editar quests e modelos','c',()=>navGo('c')]],
+ t:[['Corrida com GPS','g',()=>navGo('g')],['Academia','acad',()=>{navGo('t');trNav('acad')}],['Aeróbico','aero',()=>{navGo('t');trNav('aero')}]],
+ u:[['Diário','d',()=>navGo('d')],['Análise','a',()=>navGo('a')],['Engineer','j',()=>navGo('j')],['Configurações','cfg',()=>navGo('cfg')]]};
+let ATK=null,ATT=0,ATX=0;
+function navClick(k){if(Date.now()<ATT)return;navGo(k)}
+function atAbre(k,el){const L=ATL[k];if(!L)return;ATK=k;ATT=Date.now()+700;try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+ const r=el.getBoundingClientRect(),w=230,x=Math.max(12,Math.min(innerWidth-w-12,r.left+r.width/2-w/2));
+ let d=document.getElementById('atx');if(!d){d=document.createElement('div');d.id='atx';document.body.appendChild(d)}
+ d.innerHTML=`<div class="atx" onclick="atFecha()"></div><div class="atm" role="menu" style="left:${x}px;width:${w}px"><b>Atalhos</b>${L.map((o,i)=>`<button role="menuitem" onclick="atUsa(${i})">${NI[o[1]]||(typeof TRI!='undefined'&&TRI[o[1]])||''}<span>${o[0]}</span></button>`).join('')}</div>`;bkMarca()}
+function atFecha(){ATK=null;const d=document.getElementById('atx');if(d)d.innerHTML=''}
+function atUsa(i){const f=ATL[ATK]&&ATL[ATK][i];atFecha();if(f)f[2]()}
+(function(){const n=document.getElementById('nav');if(!n)return;let tm=null,x0=0,y0=0;
+ const para=()=>{clearTimeout(tm);tm=null};
+ n.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button[data-k]');if(!b||!ATL[b.dataset.k])return;x0=e.clientX;y0=e.clientY;para();tm=setTimeout(()=>{tm=null;atAbre(b.dataset.k,b)},450)});
+ n.addEventListener('pointermove',e=>{if(tm&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)para()});
+ ['pointerup','pointercancel','pointerleave'].forEach(t=>n.addEventListener(t,para));
+ n.addEventListener('contextmenu',e=>{if(e.target.closest&&e.target.closest('button[data-k]'))e.preventDefault()})})();
+/* 10. Botão/gesto "voltar" do celular volta dentro do app em vez de fechar */
+let BKH=false;
+const bkFora=()=>!!(ATK||MOD||QL||QF||JV.open||(S.tab=='t'&&TRV!='home'&&!TS)||S.tab!='p'||(S.tab=='u'&&S.sub=='c'));
+function bkMarca(){try{if(!BKH&&bkFora()){history.pushState({gl:1},'');BKH=true}}catch(e){}}
+window.addEventListener('popstate',()=>{BKH=false;
+ if(ATK)atFecha();
+ else if(MOD){MOD='';render()}
+ else if(JV.open){JV.open=false;render()}
+ else if(QL){QL=null;render()}
+ else if(QF){QF=false;render()}
+ else if(S.tab=='t'&&TRV!='home'&&!TS)trNav('home');
+ else if(S.tab=='g')navGo('t');
+ else if(['c','d','a','j','m'].includes(S.tab)||(S.tab=='u'&&S.sub=='c'))navGo('u');
+ else if(S.tab!='p')navGo('p');
+ else{try{history.back()}catch(e){}return}
+ bkMarca()});
 let LASTD=hoje();setInterval(()=>{if(hoje()!=LASTD){LASTD=hoje();if(!MOD)render()}},30000);
 render();setInterval(gtick,1000);syAuto();
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
