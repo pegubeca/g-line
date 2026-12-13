@@ -1,6 +1,6 @@
 // G-Line: guarda o app no aparelho para abrir sem internet.
 // Ao publicar uma versão nova, troque o número abaixo (ex.: g-line-v33).
-const CACHE = 'g-line-v34';
+const CACHE = 'g-line-v35';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
