@@ -1,36 +1,84 @@
-// G-Line: guarda o app no aparelho para abrir sem internet.
-// Ao publicar uma versão nova, troque o número abaixo (ex.: g-line-v33).
-const CACHE = 'g-line-v41';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
+// G-Line: guarda o app no aparelho para abrir sem internet e recebe textos compartilhados pelo Android.
+// Ao publicar uma versão nova, troque o número abaixo (ex.: 43). Mesmo se esquecer, o app percebe a mudança e atualiza.
+const V = '42', PRE = 'g-line-app-', ENTRADA = 'g-line-entrada', PONTEIRO = 'g-line-atual';
+// Obrigatórios: andam sempre juntos (mesma versão). Se um não baixar, a versão antiga inteira continua valendo.
+const CORE = ['./index.html', './base.css', './casca.css', './treino.css', './telas.css', './financas.css', './saude.css', './seguro.js', './cofre.js', './financas.js', './saude.js'];
+// Opcionais: se faltar algum, a instalação segue; ele é baixado quando for usado.
+const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './termos.html', './privacidade.html',
+  './fontes/barlow-latin-500-normal.woff2', './fontes/barlow-latin-600-normal.woff2', './fontes/barlow-latin-700-normal.woff2', './fontes/barlow-condensed-latin-600-normal.woff2', './fontes/barlow-condensed-latin-700-normal.woff2',
+  './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js', './vendor/leaflet.js', './vendor/leaflet.css'];
+const abs = u => new URL(u, self.registration.scope).href;
+const paginas = new Map(); // cada janela aberta fica presa ao conjunto de arquivos com que abriu
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
-});
+async function atual() { const r = await (await caches.open(PONTEIRO)).match(abs('./atual')); return r ? r.text() : null; }
+async function aponta(n) { await (await caches.open(PONTEIRO)).put(abs('./atual'), new Response(n)); }
+async function baixa(u) { const r = await fetch(abs(u), { cache: 'no-cache', credentials: 'same-origin' }); if (!r.ok || r.redirected && u === './index.html' && !r.url.startsWith(self.registration.scope)) throw new Error(u + ' ' + r.status); return r; }
 
-self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(ks => Promise.all(ks.filter(k => k !== CACHE && k.startsWith('g-line-')).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
-});
+// Monta um conjunto novo completo e só então passa a usá-lo
+let montando = null;
+function monta() {
+  return montando || (montando = (async () => {
+    const n = PRE + V + '-' + Date.now(), c = await caches.open(n);
+    try { await Promise.all(CORE.map(async u => c.put(abs(u), await baixa(u)))); }
+    catch (e) { await caches.delete(n); throw e; }
+    const velho = await atual(), cv = velho && await caches.open(velho);
+    await Promise.all(EXTRA.map(async u => { try { await c.put(abs(u), await baixa(u)); } catch (e) { const m = cv && await cv.match(abs(u)); if (m) await c.put(abs(u), m); } }));
+    await aponta(n);
+    return n;
+  })().finally(() => { montando = null; }));
+}
+async function limpa() { // guarda o conjunto atual e os que ainda têm janela aberta
+  const usa = new Set([await atual(), ...paginas.values()]);
+  for (const k of await caches.keys()) if (k.startsWith('g-line-') && k !== ENTRADA && k !== PONTEIRO && !usa.has(k)) await caches.delete(k);
+}
+// Compara os arquivos obrigatórios com os do servidor (o navegador só baixa o que mudou)
+async function mudou(n) {
+  const c = await caches.open(n);
+  const r = await Promise.all(CORE.map(async u => { const [a, b] = await Promise.all([baixa(u).then(x => x.text()), c.match(abs(u)).then(x => x ? x.text() : null)]); return a !== b; }));
+  return r.includes(true);
+}
+let conferi = 0;
+async function confere() {
+  if (Date.now() - conferi < 60000) return; conferi = Date.now();
+  const n = await atual(); if (!n || await mudou(n)) await monta(); await limpa();
+}
+
+self.addEventListener('install', e => e.waitUntil(monta().then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(limpa().then(() => self.clients.claim())));
+
+async function abrePagina(e) {
+  const n = await atual(), c = n && await caches.open(n), guardada = c && await c.match(abs('./index.html'));
+  let usar = n, res = guardada;
+  try { // pergunta ao servidor se a página mudou; sem resposta em 3 s, abre a guardada
+    const nova = await Promise.race([baixa('./index.html'), new Promise((_, no) => setTimeout(() => no(new Error('lento')), guardada ? 3000 : 30000))]);
+    const txt = await nova.clone().text();
+    if (!guardada || txt !== await guardada.clone().text()) { usar = await monta(); res = await (await caches.open(usar)).match(abs('./index.html')); }
+  } catch (x) { if (!res) return fetch(e.request); }
+  if (usar && e.resultingClientId) { paginas.set(e.resultingClientId, usar); if (paginas.size > 20) paginas.delete(paginas.keys().next().value); }
+  return res;
+}
+async function arquivo(e) {
+  const n = paginas.get(e.clientId) || await atual(), c = n && await caches.open(n), m = c && await c.match(e.request, { ignoreSearch: true });
+  if (m) return m;
+  const r = await fetch(e.request);
+  if (r.ok && c && r.type === 'basic') { const cp = r.clone(); e.waitUntil(c.put(e.request, cp).catch(() => {})); }
+  return r;
+}
+// Texto compartilhado: fica só neste aparelho até o app ler (e é apagado na leitura). Nunca vai para a rede.
+async function recebe(r) {
+  try {
+    const f = await r.formData(), t = ['title', 'text', 'url'].map(k => f.get(k)).filter(x => typeof x === 'string' && x.trim()).join('\n').slice(0, 4000);
+    if (t) await (await caches.open(ENTRADA)).put(abs('./entrada/' + Date.now()), new Response(t));
+  } catch (x) {}
+  return Response.redirect(abs('./?compartilhado=1'), 303);
+}
 
 self.addEventListener('fetch', e => {
-  const r = e.request;
+  const r = e.request, u = new URL(r.url);
+  if (u.origin !== location.origin) return;
+  if (r.method === 'POST' && u.pathname.endsWith('/compartilhar')) { e.respondWith(recebe(r)); return; }
   if (r.method !== 'GET') return;
-  const u = new URL(r.url);
-  // A página: sempre pergunta ao servidor se há versão nova (sem usar o cache do navegador); sem internet, usa a cópia guardada.
-  if (r.mode === 'navigate' || u.pathname.endsWith('index.html')) {
-    const app = u.origin === location.origin && (u.pathname.endsWith('/') || u.pathname.endsWith('index.html'));
-    e.respondWith(fetch(u.href, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(app ? './index.html' : r, cp)); }
-      return res;
-    }).catch(() => caches.match(app ? './index.html' : r).then(m => m || caches.match('./index.html'))));
-    return;
-  }
-  // Ícones, manifesto e fontes: usa a cópia guardada; se não tiver, baixa e guarda.
-  if (u.origin === location.origin || u.hostname.endsWith('fonts.googleapis.com') || u.hostname.endsWith('fonts.gstatic.com') || (u.hostname == 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/'))) {
-    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
-      if (res.ok || res.type === 'opaque') { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); }
-      return res;
-    })));
-  }
+  const raiz = new URL(self.registration.scope).pathname;
+  if (r.mode === 'navigate' && (u.pathname === raiz || u.pathname === raiz + 'index.html')) { e.respondWith(abrePagina(e)); e.waitUntil(new Promise(k => setTimeout(k, 4000)).then(confere).catch(() => {})); return; }
+  e.respondWith(arquivo(e));
 });

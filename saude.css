@@ -1,0 +1,88 @@
+/* G-Line v42 · Corpo (saúde). A linha do dia desce acesa em dourado; os ramais (água, noite, níveis) correm na cor da saúde, sem brilho. */
+.sau{--sc:var(--c);--st:color-mix(in srgb,var(--mute) 34%,var(--bg))}.clara .sau{--sc:color-mix(in srgb,var(--c) 52%,#000)}
+.sau .t{flex:1;min-width:0}
+.sau-topo{display:flex;align-items:center;margin:0}.sau-topo .icb{margin-left:2px}.sau-topo .icb:last-child{margin-right:-10px}.sau-topo .icb:disabled{opacity:.3;cursor:default}
+.sau-fal{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:28px;margin:0 0 14px;color:var(--mute)}
+.sau-cu .leg{margin:6px 0 0}
+
+/* Estações: o nó fica na altura do título, não no meio do bloco */
+.sau-l .est{padding:0 0 22px 58px;min-height:0;justify-content:flex-start}
+.sau-l .est>.no{top:0;margin:0;cursor:default}
+.sau-l .est:first-child::before{top:22px}.sau-l .est:last-child::before{bottom:auto;height:22px}.sau-l .est:only-child::before{display:none}
+.sau-l .est:last-child{padding-bottom:0}
+.sau-tit{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}.sau-tit small{display:block}
+.sau-tit .icb{margin-right:-10px}
+.est.novo>.no>i{animation:sauAc .7s cubic-bezier(.2,.8,.2,1)}.est.novo::before{animation:sauDe .6s cubic-bezier(.2,.8,.2,1);transform-origin:top}
+@keyframes sauAc{0%{transform:scale(.6);box-shadow:inset 0 0 0 3px var(--c),0 0 0 4px var(--bg)}55%{transform:scale(1.18);box-shadow:0 0 0 4px var(--bg),0 0 26px 4px color-mix(in srgb,#ff9d00 80%,transparent)}}
+@keyframes sauDe{from{transform:scaleY(0)}}
+.sau-tx{background:none;border:0;color:var(--mute);font:600 14.5px/1.2 var(--fb);min-height:44px;padding:0 2px;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.sau-ab{min-height:44px;padding:8px 16px}
+
+/* Água: cada gole é uma parada, a meta é o ponto final */
+.sau-qt{display:flex;align-items:baseline;gap:8px;margin:-2px 0 0}
+.sau-meta{background:none;border:0;color:var(--mute);font:600 18px/1 var(--fd);min-height:44px;padding:0;cursor:pointer;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:5px}
+.sau-via{position:relative;height:6px;border-radius:3px;background:var(--st);margin:10px 11px 18px 0}
+.sau-via i{position:absolute;left:0;top:0;height:100%;border-radius:3px;background:var(--sc)}.sau-via i.anda{animation:sauEn .55s cubic-bezier(.2,.8,.2,1)}
+@keyframes sauEn{from{width:var(--de)}}
+.sau-via u{position:absolute;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:var(--bg)}
+.sau-via s{position:absolute;right:-11px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--st)}
+.sau-via.fim s{background:var(--sc);box-shadow:inset 0 0 0 4px var(--sc),inset 0 0 0 7px var(--bg)}
+.sau-gol{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sau-gol button{min-height:52px;border:0;border-radius:12px;background:var(--sup2);color:var(--ink);font:700 22px/1 var(--fd);cursor:pointer;transition:transform .12s,background .12s}
+.sau-gol small{font:600 14px/1 var(--fd);margin-left:3px}.sau-gol button:active{transform:scale(.96);background:color-mix(in srgb,var(--sc) 30%,var(--sup2))}
+.sau-ma{margin:0 0 6px}.sau-pas{display:flex;align-items:center;gap:6px}.sau-pas>.icb{background:var(--sup2);color:var(--ink)}.sau-pas b,.est.ok .sau-pas b{flex:1;text-align:center;color:var(--ink)}.sau-ma small{display:block;margin-top:8px}
+.sau-nota{display:block;margin-top:10px}.sau-qb{margin-top:12px}
+
+/* Sono: a noite é um trecho entre duas estações */
+.sau-noite{display:grid;grid-template-columns:92px 1fr 92px;align-items:start}
+.sau-ho{display:block;position:relative}.sau-ho small{display:block;text-align:center;margin-top:4px}
+.sau-ho>span{display:grid;place-items:center;height:48px;border-radius:12px;background:var(--sup2);font:700 24px/1 var(--fd)}.sau-ho>.nd{color:var(--mute)}
+.sau-ho>input{position:absolute;left:0;top:0;height:48px;min-height:0;opacity:0;padding:0 2px;text-align:center;font:600 16px/1 var(--fd);border-radius:12px;cursor:pointer}.sau-ho>input:focus{opacity:1}
+.sau-ho>input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:auto;height:auto;opacity:0;cursor:pointer}
+.sau-tre{height:48px;position:relative;text-align:center}.sau-tre i{position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;background:var(--st)}.est.ok .sau-tre i{background:var(--sc)}
+.sau-tre span{position:absolute;left:0;right:0;top:-7px;font-size:22px!important;line-height:1}
+.sau-rep{margin-top:12px}
+.sau-hb{flex:1;font:500 14px/1.2 var(--fb);min-height:56px;border:0;border-radius:12px;background:var(--sup2);color:var(--ink);cursor:pointer;display:grid;place-content:center;gap:3px}.sau-hb.on{background:color-mix(in srgb,var(--sc) 22%,var(--sup2))}
+
+/* Cinco paradas */
+.sau-nr{display:flex;justify-content:space-between;gap:10px;margin:12px 0 -4px}.sau-nv{color:var(--ink)}
+.sau-tit+.sau-niv{margin-top:-4px}.sau-tit .sau-nv{color:var(--ink)}
+.sau-niv{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin:0 -4px}
+.sau-niv::before,.sau-niv::after{content:"";position:absolute;left:10%;top:50%;height:6px;margin-top:-3px;background:var(--st);width:80%}
+.sau-niv::after{background:var(--sc);width:0;transition:width .3s}.sau-niv.n2::after{width:20%}.sau-niv.n3::after{width:40%}.sau-niv.n4::after{width:60%}.sau-niv.n5::after{width:80%}
+.sau-niv button{min-height:48px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer;z-index:1}
+.sau-niv i{width:20px;height:20px;border-radius:50%;background:var(--bg);box-shadow:inset 0 0 0 4px var(--st),0 0 0 3px var(--bg)}
+.sau-niv .on i{box-shadow:inset 0 0 0 4px var(--sc),0 0 0 3px var(--bg)}.sau-niv .eu i{width:26px;height:26px;background:var(--sc);box-shadow:0 0 0 3px var(--bg)}
+
+.sau-fo{display:flex;gap:8px;align-items:stretch}.sau-fo label{flex:1;position:relative}.sau-fo input{font:700 24px/1 var(--fd);padding-right:44px}.sau-fo label small{position:absolute;right:14px;top:50%;margin-top:-10px}
+.sau-er{display:block;color:var(--bad);margin:8px 0 0}.sau-l .f2{grid-template-columns:1fr 1fr;margin-top:10px}.sau-l .f2 .f{margin-bottom:10px}.sau-li{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center;margin-top:4px}
+
+/* Gráficos */
+#sauEvo>.sec{margin-top:36px}
+.sau-gr{padding:18px 0 16px;border-bottom:1px solid var(--line)}
+.sau-gc{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:8px}.sau-gc h3{margin-bottom:4px}.sau-gc .num{font-variant-numeric:normal}
+.sau-lei{text-align:right;min-width:0}.sau-lei b{display:block;font:700 18px/1.1 var(--fd)}.sau-lei small{display:block}
+.sau-svg{display:block;width:100%;height:auto;touch-action:pan-y;border-radius:4px;cursor:crosshair;-webkit-user-select:none;user-select:none}
+.sau-svg text{font:500 12.5px var(--fb);fill:var(--mute)}.sau-svg .x{text-anchor:middle}
+.sau-svg .g{stroke:var(--st);stroke-width:1;opacity:.55}.sau-svg .eixo{stroke:var(--st);stroke-width:1}
+.sau-svg .b{fill:var(--sc);transition:opacity .15s}.sau-svg.sel .b{opacity:.42}.sau-svg.sel .b.on{opacity:1}
+.sau-svg .z{fill:var(--st)}.sau-svg .ref{stroke:var(--ink);stroke-width:1.5;stroke-dasharray:6 4;opacity:.75}
+.sau-svg .p{stroke:var(--mute);stroke-width:4;stroke-linecap:round;opacity:.5;fill:none}.sau-svg .l{stroke:var(--sc);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.sau-svg .f{fill:var(--sc);stroke:var(--bg);stroke-width:2.5}.sau-svg .cz{stroke:var(--ink);stroke-width:1;opacity:0}
+.sau-leg{display:flex;flex-wrap:wrap;gap:4px 16px;color:var(--mute);font-size:14px;margin-top:6px}.sau-leg span{display:inline-flex;align-items:center;gap:7px}
+.sau-leg i{width:18px;height:3px;border-radius:2px;background:var(--sc)}.sau-leg .pt{width:6px;height:6px;border-radius:50%;background:var(--mute);opacity:.7}.sau-leg .tr{height:0;border-radius:0;background:none;border-top:2px dashed var(--ink);opacity:.75}
+.sau-fr p{margin:0 0 6px}.sau-fr0{margin:0 0 4px}
+.sau-tab summary{min-height:52px;display:flex;align-items:center;cursor:pointer;color:var(--mute);font-weight:600}
+.sau-tab table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px}.sau-tab th,.sau-tab td{padding:9px 0 9px 8px;text-align:right;font-weight:500;border-bottom:1px solid var(--line)}.sau-tab th:first-child{text-align:left;padding-left:0}.sau-tab thead th{color:var(--mute);font-size:14px}
+.sau-pe{margin:22px 0 0}
+
+/* Cartão da tela Hoje */
+.sau-card{display:flex;align-items:center;gap:14px}.sau-ab1{flex:1;min-width:0;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;display:grid;gap:7px}.sau-ab1 .trilho{display:block}.sau-card .ghost{padding:10px 14px;flex:none}
+
+/* Ajustes */
+.sau-cf .reg input[type=checkbox]{justify-self:end}.sau-cf label.reg{cursor:pointer}.sau-cf .leg{margin:10px 0 0}
+.sau-sg{display:inline-flex;gap:2px;box-shadow:inset 0 -3px 0 var(--line)}.sau-sg button{min-height:44px;padding:0 14px;background:none;border:0;color:var(--mute);font:600 15px/1 var(--fb);cursor:pointer}.sau-sg .on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--acc)}
+.sau-ap{color:var(--bad);margin-top:14px}
+.sau-p1{margin-top:10px}
+.sau-cf input[type=checkbox]{appearance:none;-webkit-appearance:none;width:28px;height:28px;min-height:28px;padding:0;border-radius:50%;background:none;box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--mute) 60%,var(--bg));display:grid;place-items:center;cursor:pointer}
+.sau-cf input[type=checkbox]:checked{background:var(--acc);box-shadow:none}.sau-cf input[type=checkbox]:checked::after{content:"";width:6px;height:11px;margin-top:-3px;border:solid var(--sobre);border-width:0 3px 3px 0;transform:rotate(45deg)}

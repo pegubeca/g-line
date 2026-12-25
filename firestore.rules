@@ -1,0 +1,62 @@
+rules_version = '2';
+// G-Line: regras do Firestore. Tudo é negado, menos o que está escrito aqui.
+// Publicar em: console do Firebase > Firestore Database > Regras > colar tudo > Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function dono(uid) { return request.auth != null && request.auth.uid == uid; }
+    function idOk(id) { return id.size() <= 80 && id.matches('^[A-Za-z0-9_.:-]+$'); }
+    function tempoOk(d) { return !('t' in d) || (d.t is number && d.t > 0 && d.t < 4102444800000); }
+    function genOk(d) { return !('gen' in d) || (d.gen is string && d.gen.size() <= 40); }
+
+    // Texto legível (sem senha de cofre): só j, t e gen
+    function legivel(d, max) {
+      return d.keys().hasOnly(['j', 't', 'gen']) && d.keys().hasAll(['j', 't'])
+        && d.j is string && d.j.size() <= max && tempoOk(d) && genOk(d);
+    }
+    // Cifrado no aparelho: só e, x, t e gen
+    function cifrado(d, max) {
+      return d.keys().hasOnly(['e', 'x', 't', 'gen']) && d.keys().hasAll(['e', 'x', 't'])
+        && d.e == 1 && d.x is string && d.x.size() <= max
+        && tempoOk(d) && genOk(d);
+    }
+    function docOk(max) { return legivel(request.resource.data, max) || cifrado(request.resource.data, max); }
+
+    match /usuarios/{uid} {
+      allow read, write: if false;
+
+      match /estado/{id}    { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id == 'principal' && docOk(1040000); }
+      match /quests/{id}    { allow read, delete: if dono(uid); allow create, update: if dono(uid) && idOk(id) && docOk(400000); }
+      match /historico/{id} { allow read, delete: if dono(uid); allow create, update: if dono(uid) && idOk(id) && docOk(40000); }
+      match /diario/{id}    { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$') && docOk(200000); }
+      match /corridas/{id}  { allow read, delete: if dono(uid); allow create, update: if dono(uid) && idOk(id) && docOk(1040000); }
+      match /imagens/{id}   { allow read, delete: if dono(uid); allow create, update: if dono(uid) && id in ['foto', 'banner'] && docOk(1040000); }
+
+      // Cofre: finanças e saúde, sempre cifradas, e a chave embrulhada pela senha
+      match /cofre/{id} {
+        function caixa(c) {
+          return c is map && c.keys().hasOnly(['s', 'it', 'w']) && c.keys().hasAll(['s', 'it', 'w'])
+            && c.s is string && c.s.size() <= 64 && c.w is string && c.w.size() <= 200
+            && c.it is int && c.it >= 600000 && c.it <= 5000000;
+        }
+        function metaOk(d) {
+          return d.keys().hasOnly(['v', 'kid', 'ps', 'rc', 'at']) && d.keys().hasAll(['v', 'kid', 'ps', 'rc', 'at'])
+            && d.v == 1 && d.kid is string && d.kid.matches('^[A-Za-z0-9_-]{4,40}$')
+            && caixa(d.ps) && caixa(d.rc) && d.at is number;
+        }
+        allow read, delete: if dono(uid);
+        // A chave (kid) não pode ser trocada por outra: isso deixaria os dados sem abrir
+        allow create: if dono(uid) && ((id == 'meta' && metaOk(request.resource.data))
+          || (id.matches('^(fin|sau)-(base|[0-9]{4}-[0-9]{2})([.][0-9]{1,3})?$') && cifrado(request.resource.data, 1040000)));
+        allow update: if dono(uid) && ((id == 'meta' && metaOk(request.resource.data) && request.resource.data.kid == resource.data.kid)
+          || (id.matches('^(fin|sau)-(base|[0-9]{4}-[0-9]{2})([.][0-9]{1,3})?$') && cifrado(request.resource.data, 1040000)));
+      }
+    }
+
+    // Assinatura: a pessoa só lê a própria. Quem escreve é o servidor (SDK Admin, que não passa por estas regras).
+    match /assinaturas/{uid} { allow get: if dono(uid); allow list, write: if false; }
+    match /eventosPagamento/{id} { allow read, write: if false; }
+
+    match /{document=**} { allow read, write: if false; }
+  }
+}
