@@ -79,6 +79,8 @@ let S,SAFE=null;
 (function(){let raw=null;if(typeof segAparelho=='function')segAparelho(KEY);try{raw=localStorage.getItem(KEY)}catch(e){}
  if(!raw){S=def();return}
  try{const o=JSON.parse(raw);if(!o||typeof o!='object'||(o.quests&&!Array.isArray(o.quests))||(o.shop&&!Array.isArray(o.shop)))throw new Error('Formato inválido');S=migra(Object.assign(def(),o));
+  /* cópia única dos dados como estavam antes da v42 */
+  try{if((o.versao||1)<23&&raw.length<15e5&&!localStorage.getItem(KEY+'-antes42'))localStorage.setItem(KEY+'-antes42',raw)}catch(e){}
   try{const t=hoje();if(localStorage.getItem(KEY+'-snapd')!=t){localStorage.setItem(KEY+'-snap',raw);localStorage.setItem(KEY+'-snapd',t)}}catch(e){}}
  catch(e){SAFE={raw,err:String(e&&e.message||e)};try{localStorage.setItem(KEY+'-corrompido',raw)}catch(x){}S=def()}})();
 let QW=0;/* v35: imagens em WebP (mais leves); se o aparelho não gera WebP, usa JPEG */
