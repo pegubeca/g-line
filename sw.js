@@ -1,8 +1,8 @@
 // G-Line: guarda o app no aparelho para abrir sem internet e recebe textos compartilhados pelo Android.
 // Ao publicar uma versão nova, troque o número abaixo (ex.: 43). Mesmo se esquecer, o app percebe a mudança e atualiza.
-const V = '42', PRE = 'g-line-app-', ENTRADA = 'g-line-entrada', PONTEIRO = 'g-line-atual';
+const V = '43', PRE = 'g-line-app-', ENTRADA = 'g-line-entrada', PONTEIRO = 'g-line-atual';
 // Obrigatórios: andam sempre juntos (mesma versão). Se um não baixar, a versão antiga inteira continua valendo.
-const CORE = ['./index.html', './base.css', './casca.css', './treino.css', './telas.css', './financas.css', './saude.css', './seguro.js', './cofre.js', './financas.js', './saude.js'];
+const CORE = ['./index.html', './base.css', './casca.css', './treino.css', './telas.css', './financas.css', './saude.css', './loja.css', './seguro.js', './cofre.js', './financas.js', './saude.js', './loja.js'];
 // Opcionais: se faltar algum, a instalação segue; ele é baixado quando for usado.
 const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './termos.html', './privacidade.html',
   './fontes/barlow-latin-400-normal.woff2', './fontes/barlow-latin-500-normal.woff2', './fontes/barlow-latin-600-normal.woff2', './fontes/barlow-latin-700-normal.woff2',

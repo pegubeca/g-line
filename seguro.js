@@ -148,6 +148,7 @@ const TOPO=tab({
  rec:so(tab({a:diaDe,b:diaDe}),r=>r.a&&r.b?r:null),ret:so(tab({d:diaDe,gap:num(0,1e6,0),cl:flag}),r=>r.d?r:null),
  pen:so(tab({d:diaDe,t:txt(300),n:nota,done:flag}),p=>p.d?(typeof p.t=='string'||(p.t=''),p):null),
  ses:v=>v==null?v:ehObj(v)?obj(v,tab({on:flag,run:num(0,1e14,null),sec:num(0,1e9,0)})):undefined,
+ est:v=>v==null?v:ehObj(v)?obj(v,tab({tem:mapa(kTok,diaDe,500),usa:mapa(kTok,tok(''),20)})):{tem:{},usa:{}},
  theme:so(CORES),jv:v=>v==null?v:ehObj(v)?obj(v,JV):undefined,
  av:so(tab({at:hora,skip:flag,legacy:flag,mod:flag,r:so(tab({nome:txt(80)}))})),ac:so(tab({v:num(0,1e6,0),at:hora})),
  // formatos antigos (até a versão 8 dos dados), que migra() ainda converte
