@@ -6,7 +6,8 @@ const CORE = ['./index.html', './base.css', './casca.css', './treino.css', './te
 // Opcionais: se faltar algum, a instalação segue; ele é baixado quando for usado.
 const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './termos.html', './privacidade.html',
   './fontes/barlow-latin-400-normal.woff2', './fontes/barlow-latin-500-normal.woff2', './fontes/barlow-latin-600-normal.woff2', './fontes/barlow-latin-700-normal.woff2',
-  './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js', './vendor/leaflet.js', './vendor/leaflet.css'];
+  './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js', './vendor/leaflet.js', './vendor/leaflet.css',
+  './arte/cap-mare.webp', './arte/pla-mare.webp', './arte/mold-mare.webp', './arte/cap-florada.webp', './arte/pla-florada.webp', './arte/mold-florada.webp', './arte/cap-trem.webp', './arte/pla-trem.webp', './arte/mold-trem.webp', './arte/cap-brasa.webp', './arte/pla-brasa.webp', './arte/mold-brasa.webp', './arte/cap-temporal.webp', './arte/pla-temporal.webp', './arte/mold-temporal.webp', './arte/cap-orbita.webp', './arte/pla-orbita.webp', './arte/mold-orbita.webp', './arte/mold-brasa-luz.webp', './arte/mold-temporal-luz.webp', './arte/peca-vagao.webp', './arte/peca-planeta.webp', './arte/peca-bolha.webp', './arte/peca-petala0.webp', './arte/peca-petala1.webp', './arte/peca-petala2.webp', './arte/peca-petala3.webp'];
 const abs = u => new URL(u, self.registration.scope).href;
 const paginas = new Map(); // cada janela aberta fica presa ao conjunto de arquivos com que abriu
 

@@ -9,9 +9,11 @@
 .cz-gira{animation:czg var(--t) linear var(--d) infinite}.cz-volta{animation:czg var(--t) linear var(--d) infinite reverse}@keyframes czg{to{transform:rotate(360deg)}}
 .cz-boia{animation:czb var(--t) ease-in-out var(--d) infinite alternate}@keyframes czb{from{transform:translateY(-1.2px)}to{transform:translateY(1.6px)}}
 .cz-lamb{transform-origin:0 3px;animation:czl var(--t) ease-in-out var(--d) infinite alternate}@keyframes czl{from{transform:scaleY(.8) skewX(-4deg)}to{transform:scaleY(1.1) skewX(5deg)}}
+.cz-bal{transform-origin:0 0;animation:czba var(--t) ease-in-out var(--d) infinite alternate}@keyframes czba{from{transform:rotate(-1.4deg)}to{transform:rotate(1.6deg)}}
+.cz-pulsa{animation:czpu var(--t) ease-in-out var(--d) infinite alternate}@keyframes czpu{from{opacity:.35}to{opacity:1}}
 .cz-sobe{animation:czs var(--t) linear var(--d) infinite}@keyframes czs{0%{transform:translateY(5px);opacity:0}25%{opacity:1}to{transform:translateY(-10px);opacity:0}}
 .cz-chove{animation:czc var(--t) linear var(--d) infinite}@keyframes czc{0%{transform:translate(1px,-4px);opacity:0}30%{opacity:1}to{transform:translate(-3px,10px);opacity:0}}
-.cz-raio{animation:czr var(--t) linear var(--d) infinite}@keyframes czr{0%,86%,to{opacity:.62}90%,95%{opacity:1}}
+.cz-raio{animation:czr var(--t) linear var(--d) infinite}@keyframes czr{0%,86%,to{opacity:.25}90%,95%{opacity:1}}
 .cz-pisca{animation:czp var(--t) ease-in-out var(--d) infinite alternate}@keyframes czp{from{opacity:.25}to{opacity:1}}
 .cz-bolha{animation:czbo var(--t) linear var(--d) infinite}@keyframes czbo{0%{transform:translate(0,90px);opacity:0}20%{opacity:.9}50%{transform:translate(8px,0)}80%{opacity:.8}to{transform:translate(-4px,-110px);opacity:0}}
 .cz-petala{animation:czpe var(--t) linear var(--d) infinite}@keyframes czpe{0%{transform:translate(40px,-110px);opacity:0}15%{opacity:.9}50%{transform:translate(-6px,0)}85%{opacity:.8}to{transform:translate(-50px,120px);opacity:0}}

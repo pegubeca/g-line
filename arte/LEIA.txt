@@ -1,0 +1,2 @@
+Imagens da loja de estilo do G-Line: cenas 3D próprias, feitas no Blender (Cycles).
+Iluminação com HDRIs da Poly Haven, licença CC0 (domínio público).
