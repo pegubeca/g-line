@@ -7,11 +7,11 @@
 <!-- 'unsafe-inline' em script ainda é necessário: as telas usam onclick dentro do HTML. -->
 <title>G-Line</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0d0d0e">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preload" href="fontes/barlow-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fontes/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
 <link rel="stylesheet" href="casca.css">
 <link rel="stylesheet" href="treino.css">
@@ -351,7 +351,7 @@ function diario(){const e=(S.diary||{})[DDT]||{t:'',m:0},h=hoje(),done=S.quests.
  <section class="sec"><h2>Dias anteriores</h2>${ents.length?ents.map(d=>{const x=S.diary[d];return `<button class="reg di-ant" onclick="DDT='${d}';render();document.getElementById('app').scrollTop=0"><span><b>${tlDia(d,1)}</b><small>${esc((x.t||'').slice(0,90))}${(x.t||'').length>90?'…':''}${x.t?'':'Só o humor, sem texto'}</small></span>${x.m?`<span class="di-mini" title="${MN[x.m-1]||''}">${tlHumor(x.m)}<span class="vh">${MN[x.m-1]||''}</span></span>`:''}</button>`}).join(''):'<p class="leg">Os dias que você escrever aparecem aqui.</p>'}</section>`}
 let AP=7,ANS=null;
 /* Barras por dia. o: {ref: média anterior, refT: texto, hoje: índice do dia em andamento, sel, clique, pct} */
-function svgBars(v,lb,o){o=o||{};const n=v.length,W=340,T=22,H=118,m=Math.max(1,...v,o.ref||0),bw=W/n,g=n>14?3:12,w=Math.min(22,bw-g),mx=v.indexOf(Math.max(...v)),y=x=>T+H*(1-x/m);
+function svgBars(v,lb,o){o=o||{};const n=v.length,W=340,T=22,H=118,m=Math.max(1,...v,o.ref||0),bw=W/n,g=n>14?3:12,w=Math.min(n>14?6:10,bw-g),mx=v.indexOf(Math.max(...v)),y=x=>T+H*(1-x/m);
  return `<svg class="an-svg" viewBox="0 0 ${W} ${T+H+24}" role="img" aria-label="${esc(o.nome||'Gráfico')}: ${v.map((x,i)=>lb[i]+' '+x+(o.pct?'%':'')).join(', ')}">
  <line x1="0" y1="${T+H}" x2="${W}" y2="${T+H}" class="an-eixo"/>${v.map((x,i)=>{const h=x/m*H,x0=i*bw+(bw-w)/2,r=Math.min(4,w/2,h);
  return `<g ${o.clique?`onclick="${o.clique}(${i})" class="an-toque"`:''}><title>${lb[i]}: ${x}${o.pct?'%':''}</title><rect x="${i*bw}" y="0" width="${bw}" height="${T+H+24}" fill="transparent"/>${h>0?`<path d="M${x0} ${T+H}V${T+H-h+r}q0 ${-r} ${r} ${-r}h${w-2*r}q${r} 0 ${r} ${r}V${T+H}z" class="an-barra${i==o.hoje?' agora':''}${o.sel!=null&&i!=o.sel?' apaga':''}"/>`:`<circle cx="${i*bw+bw/2}" cy="${T+H-3}" r="2" class="an-zero"/>`}${n<=14||i%5==0||i==n-1?`<text x="${i*bw+bw/2}" y="${T+H+18}" text-anchor="${n>14&&i==n-1?'end':'middle'}" class="an-lb">${lb[i]}</text>`:''}</g>`}).join('')}${o.ref?`<line x1="0" y1="${y(o.ref)}" x2="${W}" y2="${y(o.ref)}" class="an-ref"/>`:''}${v.map((x,i)=>(n<=14||i==mx||i==o.sel||i==o.hoje)&&(x||n<=14)?`<text x="${i*bw+bw/2}" y="${y(x)-6}" text-anchor="middle" class="an-val">${x}${o.pct?'%':''}</text>`:'').join('')}</svg>`}
@@ -813,7 +813,7 @@ function runProj(pts,W,H,pad){const la=pts.map(p=>p[0]),mn=la.reduce((a,b)=>Math
  return p=>[(W-w*sc)/2+(p[1]*k-x0)*sc,(H-h*sc)/2+(mx-p[0])*sc]}
 function runVaos(pts){const R=[];(pts||[]).forEach((p,i)=>{if(p[3]===2&&i)R.push([pts[i-1],p])});return R}
 function runSvg(pts,x){if(!pts||pts.length<2)return '<div class="rnada">O GPS não gravou pontos suficientes para desenhar o trajeto.</div>';const W=380,H=300,P=runProj(pts,W,H,34),f=p=>P(p).map(n=>n.toFixed(1)).join(' '),ln=segsOf(pts).filter(s=>s.length>1).map(s=>'M'+s.map(f).join('L')).join(''),a=P(pts[0]),b=P(pts[pts.length-1]),km=x?runParc(x).filter(k=>k.p):[],ps=km.length>14?5:1;
- return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Desenho do trajeto da corrida"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${ln}" stroke="#ff9d00" stroke-opacity=".13" stroke-width="18"/><path d="${ln}" stroke="#ff9d00" stroke-opacity=".3" stroke-width="10"/><path d="${ln}" stroke="${RUNOURO}" stroke-width="4.5"/>${runVaos(pts).map(v=>`<path d="M${f(v[0])}L${f(v[1])}" stroke="#aba08d" stroke-width="2" stroke-dasharray="2 7"/>`).join('')}</g>
+ return `<svg class="rsvg" viewBox="0 0 ${W} ${H}" role="img" aria-label="Desenho do trajeto da corrida"><g fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${ln}" stroke="#b8862a" stroke-opacity=".13" stroke-width="18"/><path d="${ln}" stroke="#b8862a" stroke-opacity=".3" stroke-width="10"/><path d="${ln}" stroke="${RUNOURO}" stroke-width="4.5"/>${runVaos(pts).map(v=>`<path d="M${f(v[0])}L${f(v[1])}" stroke="#aba08d" stroke-width="2" stroke-dasharray="2 7"/>`).join('')}</g>
  ${km.filter(k=>k.k%ps==0).map(k=>{const c=P(k.p);return `<g><circle cx="${c[0].toFixed(1)}" cy="${c[1].toFixed(1)}" r="10" fill="#000" stroke="${RUNOURO}" stroke-width="2.5"/><text x="${c[0].toFixed(1)}" y="${(c[1]+4.6).toFixed(1)}" text-anchor="middle" fill="#f6efe1" style="font:700 13px var(--fd)">${k.k}</text></g>`}).join('')}
  <circle cx="${a[0].toFixed(1)}" cy="${a[1].toFixed(1)}" r="7" fill="#000" stroke="#f6efe1" stroke-width="3.5"/><circle cx="${b[0].toFixed(1)}" cy="${b[1].toFixed(1)}" r="7" fill="#f6efe1" stroke="#000" stroke-width="2.5"/></svg>`}
 function runMini(pts){if(!pts||pts.length<2)return `<span class="rmini">${NI.g}</span>`;const n=Math.max(1,Math.floor(pts.length/60)),Q=pts.filter((p,i)=>i%n==0||p[3]||i==pts.length-1),P=runProj(Q,48,48,6);return `<svg class="rmini" viewBox="0 0 48 48" aria-hidden="true"><path d="${segsOf(Q).map(s=>'M'+s.map(p=>P(p).map(v=>v.toFixed(1)).join(' ')).join('L')).join('')}" fill="none" stroke="${RUNOURO}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>`}
@@ -830,7 +830,7 @@ function mkMap(el,stEl,fundo){const m=L.map(el,fundo?{zoomControl:false,dragging
  lay.on('tileload',()=>{if(!ok++){if(cx)cx.classList.add('viva');st('')}});lay.on('tileerror',()=>{if(!ok&&++bad==4)st('Sem internet para o fundo do mapa. O trajeto está completo no desenho.')});
  setTimeout(()=>{try{m.invalidateSize()}catch(e){}},250);return m}
 function segsOf(pts){const R=[];let sg=[];(pts||[]).forEach(p=>{if(p[3]&&sg.length){R.push(sg);sg=[]}sg.push([p[0],p[1]])});if(sg.length)R.push(sg);return R}
-const RUNTR=[{color:'#ff9d00',weight:18,opacity:.16},{color:'#ff9d00',weight:10,opacity:.32},{color:RUNOURO,weight:5,opacity:1}];
+const RUNTR=[{color:'#b8862a',weight:18,opacity:.16},{color:'#b8862a',weight:10,opacity:.32},{color:RUNOURO,weight:5,opacity:1}];
 function drawRoute(m,pts,fit,x){const g=L.featureGroup().addTo(m),o={lineCap:'round',lineJoin:'round',interactive:false};LMP=null;segsOf(pts).forEach(z=>{LMP=RUNTR.map(s=>L.polyline(z,Object.assign({},s,o)).addTo(g))});
  runVaos(pts).forEach(v=>L.polyline(v.map(p=>[p[0],p[1]]),{color:'#aba08d',weight:2.5,dashArray:'2 8',interactive:false}).addTo(g));
  if(pts&&pts.length){const l=pts[pts.length-1];if(x)runParc(x).filter(k=>k.p).forEach(k=>L.circleMarker(k.p,{radius:5,color:RUNOURO,weight:2.5,fillColor:'#000',fillOpacity:1}).bindTooltip('Km '+k.k).addTo(g));
@@ -849,11 +849,11 @@ function runCard(){const r=S.run;return r?`<section class="bloco rcard l-ar"><di
 
 /* Cartão para compartilhar: só o traçado e os números, sem mapa e sem endereço; corta 200 m de cada ponta */
 function runCorta(pts,m){let ac=0;const C=(pts||[]).map((p,i)=>{if(i&&!p[3])ac+=hav(pts[i-1],p);return ac}),R=[];if(ac<2*m+200)return [];let br=0;pts.forEach((p,i)=>{if(p[3])br=1;if(C[i]>=m&&C[i]<=ac-m){R.push(br&&R.length?[p[0],p[1],p[2],p[3]||1]:[p[0],p[1],p[2]]);br=0}});return R}
-async function runArte(x){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),fd='"Barlow Condensed","Arial Narrow",sans-serif',fb='Barlow,system-ui,sans-serif';
- try{await Promise.all(['700 300px "Barlow Condensed"','600 60px "Barlow Condensed"','500 38px Barlow'].map(f=>document.fonts.load(f,'0123456789 km')))}catch(e){}
+async function runArte(x){const c=document.createElement('canvas');c.width=1080;c.height=1350;const g=c.getContext('2d'),fd='Barlow,"Arial Narrow",sans-serif',fb='Barlow,system-ui,sans-serif';
+ try{await Promise.all(['700 300px Barlow','600 60px Barlow','500 38px Barlow'].map(f=>document.fonts.load(f,'0123456789 km')))}catch(e){}
  g.fillStyle='#000';g.fillRect(0,0,1080,1350);const T=(t,x,y,f,cor,al)=>{g.font=f;g.fillStyle=cor;g.textAlign=al||'left';g.fillText(t,x,y);return g.measureText(t).width};
  T('G-Line',80,132,'700 76px '+fd,'#f6efe1');T(parse(x.d).toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'}),1000,126,'500 38px '+fb,'#aba08d','right');
- const P=runCorta(x.pts,200),neon=(ds)=>{[['#ff9d00',.12,54],['#ff9d00',.26,30],[RUNOURO,1,14],['#ffe9a8',.9,4]].forEach(s=>{g.globalAlpha=s[1];g.strokeStyle=s[0];g.lineWidth=s[2];g.lineCap=g.lineJoin='round';g.beginPath();ds();g.stroke()});g.globalAlpha=1},est=(a,cheia,r)=>{g.beginPath();g.arc(a[0],a[1],r||22,0,7);g.fillStyle=cheia?'#f6efe1':'#000';g.fill();g.lineWidth=9;g.strokeStyle=cheia?'#000':'#f6efe1';g.stroke()};
+ const P=runCorta(x.pts,200),neon=(ds)=>{[['#b8862a',.12,54],['#b8862a',.26,30],[RUNOURO,1,14],['#f0d596',.9,4]].forEach(s=>{g.globalAlpha=s[1];g.strokeStyle=s[0];g.lineWidth=s[2];g.lineCap=g.lineJoin='round';g.beginPath();ds();g.stroke()});g.globalAlpha=1},est=(a,cheia,r)=>{g.beginPath();g.arc(a[0],a[1],r||22,0,7);g.fillStyle=cheia?'#f6efe1':'#000';g.fill();g.lineWidth=9;g.strokeStyle=cheia?'#000':'#f6efe1';g.stroke()};
  if(P.length>1){const pr=runProj(P,1080,690,70),q=p=>{const a=pr(p);return [a[0],a[1]+160]};neon(()=>segsOf(P).forEach(s=>s.forEach((p,i)=>{const a=q(p);i?g.lineTo(a[0],a[1]):g.moveTo(a[0],a[1])})));
   const t0=P[0][2],t1=P[P.length-1][2],km=runParc(x).filter(k=>k.p&&P.some(p=>hav(p,k.p)<25));if(km.length<13)km.forEach(k=>{const a=q(k.p);g.beginPath();g.arc(a[0],a[1],25,0,7);g.fillStyle='#000';g.fill();g.lineWidth=6;g.strokeStyle=RUNOURO;g.stroke();T(String(k.k),a[0],a[1]+12,'700 34px '+fd,'#f6efe1','center')});
   est(q(P[0]),0,17);est(q(P[P.length-1]),1,19)}
@@ -983,19 +983,19 @@ function popup(){const h=hoje(),wd=new Date().getDay(),ts=S.quests.filter(q=>!q.
  <div><b>Lista de desejos</b>${ws.length?ws.map(i=>{const p=price(i,k),l=lock(i);return `<div class="item"><div class="t"><b>${esc(i.t)}</b><small>${p} ouro · ${l.length?'Bloqueado':S.gold>=p?'Disponível!':'Faltam '+(p-S.gold)}</small></div></div>`}).join(''):'<div class="mute">Marque ♡ na loja.</div>'}</div></div></section></div>`}
 function modSet(){const g=gameOn();return tlChave('Tempo de jogo','Mostra na Loja o limite diário, o cronômetro e os itens de tempo de jogo. Desligar não apaga nada.',g,`S.cfg.game=${!g};save();render();toast('${g?'Tempo de jogo desligado':'Tempo de jogo ligado'}')`)+[['finCfg','Finanças'],['sauCfg','Corpo e saúde']].map(n=>typeof window[n[0]]=='function'?`<div class="cg-parte cg-mod"><h3>${n[1]}</h3>${window[n[0]]()}</div>`:'').join('')}
 let POP=false;/* v33: Resumo do dia saiu (abre só pelo Engineer) */const closePop=()=>{POP=false;render()};
-const PRE={neon:{n:'Neon Tóquio',bg:'#000000',panel:'#15120d',line:'#3a3326',ink:'#f6efe1',acc:'#ffc21a',gold:'#ffc21a',nt:1},neutro:{n:'Neutro (minimalista)',bg:'#f4f3ef',panel:'#ffffff',line:'#e4e2dc',ink:'#1c1c1a',acc:'#1c1c1a',gold:'#8a6a1c',mn:1},claro:{n:'Claro',bg:'#eef2fb',panel:'#ffffff',line:'#c3cee8',ink:'#0c1634',acc:'#1f6fe0',gold:'#8a5a00'}};
+const PRE={neon:{n:'Neon Tóquio',bg:'#0d0d0e',panel:'#171718',line:'#2b2b2d',ink:'#ecebe8',acc:'#dcab45',gold:'#dcab45',nt:1},neutro:{n:'Neutro (minimalista)',bg:'#f4f3ef',panel:'#ffffff',line:'#e4e2dc',ink:'#1c1c1a',acc:'#1c1c1a',gold:'#8a6a1c',mn:1},claro:{n:'Claro',bg:'#eef2fb',panel:'#ffffff',line:'#c3cee8',ink:'#0c1634',acc:'#1f6fe0',gold:'#8a5a00'}};
 const TK=['bg','panel','line','ink','acc','gold'];
 const tcol=k=>(S.theme&&S.theme[k])||getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim();
 /* v42: o Neon Tóquio ganhou cores novas (linha dourada). Quem usava o antigo passa para o novo; cores personalizadas ficam. */
 const lum=h=>{const m=/^#([0-9a-f]{6})$/i.exec(h||'');if(!m)return 0;const n=parseInt(m[1],16);return((n>>16)*.299+(n>>8&255)*.587+(n&255)*.114)/255};
-function applyTheme(){let t=S.theme;if(t&&t.nt&&t.bg=='#07080f'&&t.acc=='#22e5ff'){const n={nt:1};TK.forEach(k=>n[k]=PRE.neon[k]);t=S.theme=n}if(t&&t.bg=='#eef2fb'&&t.line=='#3b64c9')t.line='#c3cfec';
+function applyTheme(){let t=S.theme;if(t&&t.nt&&(t.bg=='#07080f'&&t.acc=='#22e5ff'||t.bg=='#000000'&&t.acc=='#ffc21a')){const n={nt:1};TK.forEach(k=>n[k]=PRE.neon[k]);t=S.theme=n}if(t&&t.bg=='#eef2fb'&&t.line=='#3b64c9')t.line='#c3cfec';
  if(t&&t.bg=='#eef2fb'&&t.line=='#3b64c9'&&t.acc=='#1f6fe0'){t.line=PRE.claro.line;if(t.gold=='#b97a00')t.gold=PRE.claro.gold}
  const e=document.documentElement,r=e.style,cl=!!(t&&lum(t.bg)>.5);e.classList.toggle('clara',cl);e.classList.toggle('mini',!!(t&&t.mn));
- try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t&&t.bg)||'#000000'}catch(x){}
+ try{const m=document.querySelector('meta[name=theme-color]');if(m)m.content=(t&&t.bg)||'#0d0d0e'}catch(x){}
  TK.forEach(k=>t&&t[k]?r.setProperty('--'+k,t[k]):r.removeProperty('--'+k));
- if(t&&t.acc)r.setProperty('--sobre',lum(t.acc)>.45?'#1a1200':'#ffffff');else r.removeProperty('--sobre');
+ if(t&&t.acc)r.setProperty('--sobre',lum(t.acc)>.45?'#17130a':'#ffffff');else r.removeProperty('--sobre');
  if(cl){r.setProperty('--ok','#1f7a55');r.setProperty('--bad','#b3263a');r.setProperty('--pk','#b8432b')}else['--ok','--bad','--pk'].forEach(k=>r.removeProperty(k));
- if(t&&t.ink&&t.bg&&t.ink!='#f6efe1')r.setProperty('--mute','color-mix(in srgb,'+t.ink+' 66%,'+t.bg+')');else r.removeProperty('--mute')}
+ if(t&&t.ink&&t.bg&&t.ink!='#ecebe8')r.setProperty('--mute','color-mix(in srgb,'+t.ink+' 66%,'+t.bg+')');else r.removeProperty('--mute')}
 function preset(k){const p=PRE[k],t={};TK.forEach(c=>t[c]=p[c]);if(p.nt)t.nt=1;if(p.mn)t.mn=1;S.theme=t;save();applyTheme();render();toast('Tema "'+p.n+'" aplicado')}
 function setCor(k,v){const t={};TK.forEach(c=>t[c]=(S.theme&&S.theme[c])||tcol(c));if(S.theme&&S.theme.nt)t.nt=1;if(S.theme&&S.theme.mn)t.mn=1;t[k]=v;S.theme=t;save();applyTheme();render();toast('Cor atualizada')}
 function resetTema(){S.theme=null;save();applyTheme();render();toast('Tema restaurado')}
@@ -1121,7 +1121,7 @@ function avCfg(){const A=AV.a,L=+A.ritmo||0;
   const it=S.shop.filter(i=>i.type=='buff');(A.rec&&A.rec.length?A.rec:['series','comida']).forEach(r=>(RECS[r]||[]).forEach(x=>it.push({id:uid(),t:x[0],cost:x[1],type:'real',ic:x[2],sc:x[3],lim:0,rk:0,rq:0,disc:5})));if(S.cfg.game)it.push(...GAME_ITEMS());S.shop=it}}
 function avPula(){S.av={at:new Date().toISOString(),skip:1};AVO=false;POP=false;S.tab='c';QL='list';save();render()}
 /* Mapa da abertura: a linha dourada sobe, cruza as outras áreas da vida e segue */
-const MAPA=`<svg class="mapa" viewBox="0 0 412 330" preserveAspectRatio="xMinYMid slice" fill="none" aria-hidden="true"><g stroke-width="5" stroke-linecap="round" stroke-linejoin="round" class="mo"><path stroke="#ff6a4d" d="M-10 92H112L182 162V440"/><path stroke="#35d39a" d="M-10 214H66L128 276V440"/><path stroke="#57b6ff" d="M422 250H318L262 194V-110"/><path stroke="#b79aff" d="M422 158H400L340 98V-110"/><path stroke="#4fd6d2" d="M-10 24H144L214 94H422"/></g><path class="mg" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" d="M56 440V250L262 44H422"/><g class="me"><circle cx="79" cy="227" r="11"/><circle cx="163" cy="143" r="11"/><circle cx="213" cy="93" r="11"/><circle cx="340" cy="44" r="11"/><circle cx="262" cy="44" r="15"/></g></svg>`;
+const MAPA=`<svg class="mapa" viewBox="0 0 412 330" preserveAspectRatio="xMinYMid slice" fill="none" aria-hidden="true"><g stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="mo"><path stroke="#d98a70" d="M-10 92H112L182 162V440"/><path stroke="#74bd98" d="M-10 214H66L128 276V440"/><path stroke="#83aed6" d="M422 250H318L262 194V-110"/><path stroke="#a99bcf" d="M422 158H400L340 98V-110"/><path stroke="#76b8b8" d="M-10 24H144L214 94H422"/></g><path class="mg" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" d="M56 440V250L262 44H422"/><g class="me"><circle cx="79" cy="227" r="7.7"/><circle cx="163" cy="143" r="7.7"/><circle cx="213" cy="93" r="7.7"/><circle cx="340" cy="44" r="7.7"/><circle cx="262" cy="44" r="10.5"/></g></svg>`;
 function avHtml(){const n=AVQ.length,s=AV.s;
  if(s<0)return `<section class="abre">${MAPA}<h1>${AV.add?'Refazer a avaliação':'Sua linha começa aqui'}</h1><p>${AV.add?'Responda de novo e o G-Line sugere quests novas. As suas quests atuais continuam.':n+' perguntas rápidas. Com elas, o G-Line monta suas primeiras quests, as recompensas da loja e o ritmo que cabe no seu dia.'}</p><button class="btn larga" onclick="AV.s=0;render()">Começar</button>${AV.add?`<button class="ghost larga" onclick="AVO=false;render()">Cancelar</button>`:`<button class="ghost larga" onclick="avPula()">Pular e escolher um modelo pronto</button>`}</section>`;
  if(s>=n){const P=AV.plan,k=P.filter(x=>x.on).length;

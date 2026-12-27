@@ -5,7 +5,7 @@ const V = '42', PRE = 'g-line-app-', ENTRADA = 'g-line-entrada', PONTEIRO = 'g-l
 const CORE = ['./index.html', './base.css', './casca.css', './treino.css', './telas.css', './financas.css', './saude.css', './seguro.js', './cofre.js', './financas.js', './saude.js'];
 // Opcionais: se faltar algum, a instalação segue; ele é baixado quando for usado.
 const EXTRA = ['./manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './termos.html', './privacidade.html',
-  './fontes/barlow-latin-500-normal.woff2', './fontes/barlow-latin-600-normal.woff2', './fontes/barlow-latin-700-normal.woff2', './fontes/barlow-condensed-latin-600-normal.woff2', './fontes/barlow-condensed-latin-700-normal.woff2',
+  './fontes/barlow-latin-400-normal.woff2', './fontes/barlow-latin-500-normal.woff2', './fontes/barlow-latin-600-normal.woff2', './fontes/barlow-latin-700-normal.woff2',
   './vendor/firebase-app-compat.js', './vendor/firebase-auth-compat.js', './vendor/firebase-firestore-compat.js', './vendor/leaflet.js', './vendor/leaflet.css'];
 const abs = u => new URL(u, self.registration.scope).href;
 const paginas = new Map(); // cada janela aberta fica presa ao conjunto de arquivos com que abriu
