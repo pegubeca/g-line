@@ -24,6 +24,7 @@
 .fin-eb{height:4px;margin:2px 0 8px;border-radius:2px 5px 5px 2px;background:var(--tr)}.fin-eb i{display:block;height:100%;background:var(--acc);border-radius:0 4px 4px 0;transition:width .4s cubic-bezier(.2,.8,.2,1)}
 .fin-fl{margin:10px 0 0;text-wrap:pretty}.fin-so{margin:8px 0 0}.fin-ot{margin:20px 0 10px}.fin-sg{margin:2px 0 14px}.fin-ct span.no{cursor:default}
 .fin-lg i.e{width:16px;height:2px;border-radius:2px;background:var(--acc)}.fin-cl.so::after{display:none}.fin-cl button{position:relative}.fin-cl u{position:absolute;left:50%;width:34px;height:2px;margin-left:-17px;border-radius:2px;background:var(--acc);box-shadow:0 0 0 2px var(--bg)}
+.fin-rd .campo{margin-bottom:10px}.fin-3{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.9fr) minmax(0,1.2fr);gap:10px}.fin-rd .fin-2,.fin-rd .fin-3{margin-top:6px}.fin-rd .leg{margin:0 0 12px}.fin-ro{margin:10px 0}.fin-rs2{margin:14px 0 12px;gap:14px;align-items:center}.fin-rs2 b{white-space:nowrap}
 /* Contas fixas */
 .fin-cb{background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:44px;display:flex;flex-direction:column;justify-content:center}.fin-cb small{display:block}
 .fin-ct .v{font:600 16.5px/1 var(--fd);font-variant-numeric:tabular-nums;min-width:74px;text-align:right;white-space:nowrap}.fin-ct .ok .v{color:var(--mute)}

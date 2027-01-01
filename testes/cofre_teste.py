@@ -47,7 +47,7 @@ with sync_playwright() as p:
     q="()=>{const x=(cofDados('sau').d||{})['2026-12-24']||{};return x.a==1500&&x.e==4&&x.p==81500}";confere('mesmo dia mexido nos dois: junta campo a campo',A.ate(q) and B.ate(q));A.espera(1500)
     # 6. adulterado
     ant=A.js("()=>JSON.stringify([S.quests.length,S.lg.length,cofDados('fin')])");x=dict(N.vivos('u1','quests')['qagua']);x['x']='AAAA'+x['x'][4:];N.poe('u1','quests','qagua',x)
-    y=dict(N.vivos('u1','cofre')['fin-base']);y['x']=N.vivos('u1','cofre')['fin-2026-12']['x'];N.poe('u1','cofre','fin-base',y);A.espera(1200)
+    y=dict(N.vivos('u1','cofre')['fin-base']);y['x']=N.vivos('u1','cofre')['fin-'+__import__('datetime').date.today().strftime('%Y-%m')]['x'];N.poe('u1','cofre','fin-base',y);A.espera(1200)
     confere('texto cifrado adulterado ou trocado de lugar: recusa sem apagar nada',A.js("()=>JSON.stringify([S.quests.length,S.lg.length,cofDados('fin')])")==ant and A.js("()=>!!COF.rec['quests/qagua']&&!!COF.rec['cofre/fin-base']"))
     A.js("()=>cofReenvia()");A.espera(1500);confere('reenviar conserta a nuvem',B.ate("()=>!COF.rec['quests/qagua']&&!COF.rec['cofre/fin-base']"))
     # 7. trocar senha e código
